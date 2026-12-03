@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnapBooth — One Capture, Two Kinds of Memories | Kutaisi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0f19;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .brand-font {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    /* Custom subtle grid & glow background */
+    .hero-mesh {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(251, 113, 133, 0.18), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.14), transparent 40%),
+        radial-gradient(circle at 50% 80%, rgba(99, 102, 241, 0.14), transparent 50%);
+    }
+    /* Photo strip tactile shadow & tilt */
+    .photo-strip-shadow {
+      box-shadow: 0 18px 35px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    /* Smooth modal animation */
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-modal {
+      animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-rose-500 selection:text-white">
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-slate-950/85 border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-500 via-orange-500 to-amber-400 flex items-center justify-center shadow-lg shadow-rose-500/25 group-hover:scale-105 transition">
+          <!-- Camera & Instant Print Icon -->
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            <circle cx="12" cy="13" r="3" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="brand-font text-lg sm:text-xl font-bold tracking-tight text-white">SnapBooth</span>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              Kutaisi, GE
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden xs:block sm:block">One Capture, Two Kinds of Memories</p>
+        </div>
+      </a>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button onclick="openModal('qrDemoModal')" title="Simulate QR Code Scan"
+          class="p-2.5 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3v4h-3v-4zm4-3h3v7h-3v-7zm-4 0h3v2h-3v-2z" />
+          </svg>
+          <span class="hidden md:inline">Booth QR</span>
+        </button>
+
+        <button onclick="openPricingModal('rental')"
+          class="px-3 sm:px-4 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-white border border-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+          </svg>
+          <span>Pricing & Booths</span>
+        </button>
+
+        <button onclick="openBookingModal('')"
+          class="px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-rose-500/25 transition">
+          Book Event
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner: QR Landing Experience -->
+  <section id="top" class="hero-mesh border-b border-slate-800/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+        <!-- Left Pitch & QR Context -->
+        <div class="max-w-2xl space-y-4">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-xs text-slate-300">
+            <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-semibold">QR Live Portal</span>
+            <span>Instant Print + Shared Event Gallery in Kutaisi</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.15]">
+            One Capture, <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-orange-300 to-amber-300">Two Kinds of Memories.</span>
+          </h1>
+
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Just snapped a photo at a Kutaisi party or on campus? Find your event album below to view, download, and share every photo strip with your friends—or book SnapBooth for your next celebration.
+          </p>
+
+          <!-- Quick Action Pills -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#albums-hub"
+              class="px-5 py-2.5 rounded-xl bg-white text-slate-950 hover:bg-slate-100 font-semibold text-sm flex items-center gap-2 shadow-md transition">
+              <span>Browse Live Albums</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </a>
+            <button onclick="openPricingModal('campus')"
+              class="px-4 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 font-medium text-sm flex items-center gap-2 transition">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span>Campus Fixed Booth Info</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Visual: Dual Machine Quick Status Card -->
+        <div class="lg:w-[370px] bg-slate-900/85 backdrop-blur-md border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xl">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">2 Booths Active in Kutaisi</span>
+            <span class="text-xs text-emerald-400 font-medium flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Online
+            </span>
+          </div>
+
+          <!-- Machine 1 -->
+          <div onclick="openPricingModal('rental')" class="cursor-pointer p-3 rounded-xl bg-slate-950/70 hover:bg-slate-800/70 border border-slate-800 flex items-center justify-between gap-3 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-white">Event & Birthday Booth</p>
+                <p class="text-xs text-slate-400">Rentable • From <span class="text-rose-300 font-semibold">250 ₾</span></p>
+              </div>
+            </div>
+            <span class="text-xs text-slate-400">Prices →</span>
+          </div>
+
+          <!-- Machine 2 -->
+          <div onclick="openPricingModal('campus')" class="cursor-pointer p-3 rounded-xl bg-slate-950/70 hover:bg-slate-800/70 border border-slate-800 flex items-center justify-between gap-3 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-white">University Fixed Booth</p>
+                <p class="text-xs text-slate-400">Walk-up • <span class="text-amber-300 font-semibold">5 ₾ / session</span></p>
+              </div>
+            </div>
+            <span class="text-xs text-slate-400">Details →</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content: Shared Event Albums Hub -->
+  <main id="albums-hub" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+    <!-- Section Header + Search & Filters -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <h2 class="text-2xl sm:text-3xl font-bold text-white">Shared Event Albums</h2>
+          <span id="totalAlbumsCount" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">6 Albums</span>
+        </div>
+        <p class="text-sm text-slate-400 mt-1">Select your event album to view photos, download strips, or share instantly with friends.</p>
+      </div>
+
+      <!-- Search Input -->
+      <div class="relative w-full md:w-72">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+        <input id="albumSearch" type="text" placeholder="Search event or code (e.g. KIU)..."
+          oninput="renderAlbums()"
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-rose-500 focus:outline-none text-sm text-white placeholder-slate-500 transition" />
+      </div>
+    </div>
+
+    <!-- Category Filter Tabs -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-1">
+      <button onclick="setFilter('all')" id="tab-all"
+        class="filter-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500 text-white shadow-md shadow-rose-500/20 whitespace-nowrap transition">
+        All Albums
+      </button>
+      <button onclick="setFilter('campus')" id="tab-campus"
+        class="filter-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 whitespace-nowrap transition">
+        🎓 University Campus
+      </button>
+      <button onclick="setFilter('party')" id="tab-party"
+        class="filter-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 whitespace-nowrap transition">
+        🎂 Birthdays & Events
+      </button>
+    </div>
+
+    <!-- Albums Grid -->
+    <div id="albumsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+      <!-- Populated dynamically by JavaScript -->
+    </div>
+
+    <!-- Empty Search State -->
+    <div id="emptyState" class="hidden text-center py-14 px-4 bg-slate-900/50 border border-slate-800 rounded-2xl">
+      <p class="text-lg font-semibold text-white">No matching event albums found</p>
+      <p class="text-sm text-slate-400 mt-1">Try searching another event name or clear your filter.</p>
+      <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium text-white transition">
+        Show All Albums
+      </button>
+    </div>
+
+    <!-- Bottom CTA Banner for Organizers -->
+    <div class="mt-10 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-rose-950/50 border border-slate-800 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="space-y-1.5 max-w-xl">
+        <span class="text-xs font-semibold uppercase tracking-wider text-rose-400">Hosting a Birthday, Wedding, or Club Night?</span>
+        <h3 class="text-xl sm:text-2xl font-bold text-white">Bring SnapBooth to Your Event in Kutaisi</h3>
+        <p class="text-sm text-slate-300">
+          Affordable student-friendly packages starting at <strong class="text-white">250 GEL</strong>—complete with instant dye-sublimation prints, custom templates, and a live QR digital album for every guest.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 shrink-0">
+        <button onclick="openPricingModal('rental')"
+          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-sm font-semibold transition">
+          Compare Packages
+        </button>
+        <button onclick="openBookingModal('')"
+          class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-white text-sm font-semibold shadow-lg shadow-rose-500/25 transition">
+          Reserve Date
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 bg-slate-950/90 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-200">SnapBooth Georgia</span>
+        <span>•</span>
+        <span>Kutaisi Pilot Launch</span>
+        <span>•</span>
+        <span class="italic text-slate-300">“One Capture, Two Kinds of Memories”</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="openPricingModal('rental')" class="hover:text-white transition">Pricing</button>
+        <button onclick="openModal('qrDemoModal')" class="hover:text-white transition">QR Demo</button>
+        <button onclick="openBookingModal('')" class="hover:text-rose-400 font-medium transition">Book Now</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MODAL 1: INTERACTIVE ALBUM VIEWER & INSTANT SHARE
+  ====================================================================== -->
+  <div id="albumViewerModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="animate-modal bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-800 flex items-start sm:items-center justify-between gap-4 bg-slate-900/95">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="viewerBoothBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30">
+              Event Booth
+            </span>
+            <span id="viewerDate" class="text-xs text-slate-400">Dec 3, 2026</span>
+            <span class="text-slate-600">•</span>
+            <span id="viewerPhotoCount" class="text-xs font-semibold text-amber-300">142 Photos</span>
+          </div>
+          <h3 id="viewerTitle" class="text-xl sm:text-2xl font-bold text-white mt-1">Event Album Title</h3>
+        </div>
+
+        <button onclick="closeModal('albumViewerModal')" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Instant Share & Live Demo Action Bar -->
+      <div class="px-5 py-3 bg-slate-950/70 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="copyAlbumLink()" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Copy Share Link</span>
+          </button>
+
+          <button onclick="shareToSocial('WhatsApp')" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition">
+            WhatsApp
+          </button>
+
+          <button onclick="shareToSocial('Instagram / Telegram')" class="px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 text-xs font-semibold transition">
+            Share Story
+          </button>
+
+          <button onclick="toggleAlbumQrBox()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7z" />
+            </svg>
+            <span>Album QR</span>
+          </button>
+        </div>
+
+        <!-- Live Simulation Button for Class Presentation -->
+        <button onclick="simulateNewCapture()" class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold flex items-center gap-1.5 transition">
+          <span>+ Simulate New Booth Capture</span>
+        </button>
+      </div>
+
+      <!-- Collapsible In-Phone QR Code Drawer (for sharing friend-to-friend at party) -->
+      <div id="albumQrDrawer" class="hidden px-5 py-4 bg-slate-800/60 border-b border-slate-700/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="bg-white p-2 rounded-xl shrink-0">
+            <!-- Crisp SVG QR Representation -->
+            <svg class="w-16 h-16 text-slate-950" viewBox="0 0 64 64" fill="currentColor">
+              <path d="M4 4h20v20H4V4zm4 4v12h12V8H8zm4 4h4v4h-4v-4zm28-8h20v20H40V4zm4 4v12h12V8H44zm4 4h4v4h-4v-4zM4 40h20v20H4V40zm4 4v12h12V44H8zm4 4h4v4h-4v-4zm20-40h4v8h-4V8zm0 16h8v4h-8v-4zm-8 8h8v8h-8v-8zm16 0h8v4h-8v-4zm12 0h8v8h-8v-8zm-12 8h4v12h-4V40zm8 8h12v4H48v-4zm-16 8h12v4H32v-4zm20 4h8v4h-8v-4z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-white">Let Friends Scan Your Screen</p>
+            <p class="text-xs text-slate-300 mt-0.5">Direct QR code for <span id="qrAlbumCode" class="font-mono text-amber-300">SNAP-KIU26</span>. Anyone at the event can scan this to open and save photos immediately.</p>
+          </div>
+        </div>
+        <button onclick="toggleAlbumQrBox()" class="text-xs text-slate-400 hover:text-white underline">Hide QR</button>
+      </div>
+
+      <!-- Photo Strips Gallery Grid -->
+      <div class="p-5 overflow-y-auto flex-1">
+        <div id="viewerPhotosGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <!-- Populated dynamically with styled SnapBooth photo strips -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: PRICING & DUAL BOOTHS POP-UP
+  ====================================================================== -->
+  <div id="pricingModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="animate-modal bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-rose-400">Two Machines • One Experience</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-white">SnapBooth Pricing & Booths (Kutaisi)</h3>
+        </div>
+        <button onclick="closeModal('pricingModal')" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Machine Switcher Tabs -->
+      <div class="px-5 pt-4 bg-slate-950/50 border-b border-slate-800 flex gap-2">
+        <button id="pricingTab-rental" onclick="switchPricingTab('rental')"
+          class="px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white border-t border-x border-slate-800 -mb-px transition">
+          🎉 Event & Birthday Rental Booth
+        </button>
+        <button id="pricingTab-campus" onclick="switchPricingTab('campus')"
+          class="px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition">
+          🎓 University Fixed Campus Booth
+        </button>
+      </div>
+
+      <!-- Tab Body -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-6">
+        <!-- TAB 1: EVENT & BIRTHDAY RENTAL PACKAGES -->
+        <div id="pricingContent-rental" class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-xl p-3.5">
+            <p class="text-xs sm:text-sm text-slate-300">
+              Designed for <strong class="text-white">Kutaisi birthdays, student clubs, weddings & private parties</strong>. Every booking includes instant physical prints + a shared QR online album.
+            </p>
+            <span class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
+              Pilot Launch Rates (GEL)
+            </span>
+          </div>
+
+          <!-- 3 Proposed Packages Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Package 1: Student Package -->
+            <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-5 flex flex-col justify-between hover:border-slate-700 transition">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Student Budget</span>
+                  <span class="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">Up to 2 hrs</span>
+                </div>
+                <h4 class="text-lg font-bold text-white mt-2">Student Package</h4>
+                <div class="mt-3 flex items-baseline gap-1">
+                  <span class="text-3xl font-extrabold text-white">250 ₾</span>
+                  <span class="text-xs text-slate-400">/ event</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-2">Tailored for university clubs, dorm parties, and casual student birthdays.</p>
+
+                <ul class="mt-4 space-y-2.5 text-xs text-slate-300">
+                  <li class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-bold">✓</span>
+                    <span>Up to 2 hours of booth operation</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-bold">✓</span>
+                    <span>Defined instant print allowance</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-bold">✓</span>
+                    <span>Shared QR digital event gallery</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-bold">✓</span>
+                    <span>Standard SnapBooth frame design</span>
+                  </li>
+                </ul>
+              </div>
+
+              <button onclick="selectPackageAndBook('Student Package (250 GEL / 2 hrs)')"
+                class="mt-6 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold border border-slate-700 transition">
+                Select Student Package
+              </button>
+            </div>
+
+            <!-- Package 2: Classic Event Package (Highlighted) -->
+            <div class="rounded-2xl bg-gradient-to-b from-rose-950/40 to-slate-950 border-2 border-rose-500/70 p-5 flex flex-col justify-between relative shadow-lg shadow-rose-500/10">
+              <div class="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold uppercase tracking-wider">
+                Most Popular
+              </div>
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-rose-400">Birthdays & Parties</span>
+                  <span class="text-xs px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-200">Up to 3 hrs</span>
+                </div>
+                <h4 class="text-lg font-bold text-white mt-2">Classic Event Package</h4>
+                <div class="mt-3 flex items-baseline gap-1">
+                  <span class="text-3xl font-extrabold text-white">350 ₾</span>
+                  <span class="text-xs text-slate-400">/ event</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-2">Ideal for milestone birthdays, engagement parties, and private celebrations.</p>
+
+                <ul class="mt-4 space-y-2.5 text-xs text-slate-200">
+                  <li class="flex items-start gap-2">
+                    <span class="text-rose-400 font-bold">✓</span>
+                    <span>Up to 3 hours of booth operation</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-rose-400 font-bold">✓</span>
+                    <span>Instant dye-sublimation prints</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-rose-400 font-bold">✓</span>
+                    <span>Shared QR digital gallery for all guests</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-rose-400 font-bold">✓</span>
+                    <span>Basic photo customization (event name & date)</span>
+                  </li>
+                </ul>
+              </div>
+
+              <button onclick="selectPackageAndBook('Classic Event Package (350 GEL / 3 hrs)')"
+                class="mt-6 w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-white text-xs font-semibold shadow-md transition">
+                Select Classic Package
+              </button>
+            </div>
+
+            <!-- Package 3: Premium Event Package -->
+            <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-5 flex flex-col justify-between hover:border-slate-700 transition">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Full Celebration</span>
+                  <span class="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">Up to 4 hrs</span>
+                </div>
+                <h4 class="text-lg font-bold text-white mt-2">Premium Event Package</h4>
+                <div class="mt-3 flex items-baseline gap-1">
+                  <span class="text-3xl font-extrabold text-white">450 ₾</span>
+                  <span class="text-xs text-slate-400">/ event</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-2">Best for weddings, corporate events, and large university galas.</p>
+
+                <ul class="mt-4 space-y-2.5 text-xs text-slate-300">
+                  <li class="flex items-start gap-2">
+                    <span class="text-amber-400 font-bold">✓</span>
+                    <span>Up to 4 hours of booth operation</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-amber-400 font-bold">✓</span>
+                    <span>Expanded instant print allowance</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-amber-400 font-bold">✓</span>
+                    <span>Fully customized photo strip template</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-amber-400 font-bold">✓</span>
+                    <span>Delivery, setup & on-site attendant in Kutaisi</span>
+                  </li>
+                </ul>
+              </div>
+
+              <button onclick="selectPackageAndBook('Premium Event Package (450 GEL / 4 hrs)')"
+                class="mt-6 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold border border-slate-700 transition">
+                Select Premium Package
+              </button>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-400 text-center">
+            * Proposed pilot prices for Kutaisi market validation. Custom print counts and venue packages available upon request.
+          </p>
+        </div>
+
+        <!-- TAB 2: UNIVERSITY FIXED CAMPUS BOOTH -->
+        <div id="pricingContent-campus" class="hidden space-y-5">
+          <div class="rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-amber-950/30 border border-amber-500/30 p-6 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            <div class="space-y-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                🎓 Permanent On-Campus Machine
+              </span>
+              <h4 class="text-2xl font-bold text-white">University Fixed SnapBooth</h4>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Stationed permanently at the university student hub for spontaneous daily memories between lectures, club meetups, and campus festivals—no booking required!
+              </p>
+
+              <div class="grid grid-cols-2 gap-3 pt-2">
+                <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                  <p class="text-xs text-slate-400">Student Walk-Up Rate</p>
+                  <p class="text-2xl font-extrabold text-amber-300 mt-0.5">5 ₾ <span class="text-xs font-normal text-slate-400">/ session</span></p>
+                  <p class="text-[11px] text-slate-400 mt-1">Includes 2 instant printed strips</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                  <p class="text-xs text-slate-400">Digital Copy</p>
+                  <p class="text-2xl font-extrabold text-emerald-400 mt-0.5">Free QR</p>
+                  <p class="text-[11px] text-slate-400 mt-1">Synced to Campus Daily Album</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-5 space-y-3">
+              <h5 class="text-sm font-bold text-white">How Campus Booth Works:</h5>
+              <ol class="space-y-2.5 text-xs text-slate-300 list-decimal list-inside">
+                <li>Walk up to the booth with your friends between classes.</li>
+                <li>Tap the touchscreen, pick a university frame, and strike 3 poses.</li>
+                <li>Collect your <strong class="text-white">instant dye-sublimation print</strong> in 10 seconds.</li>
+                <li>Scan the screen's <strong class="text-amber-300">QR code</strong> to open the Campus Daily Album and share to Instagram/TikTok.</li>
+              </ol>
+              <div class="pt-2 flex flex-wrap gap-2">
+                <button onclick="closeModal('pricingModal'); openAlbumById('campus-daily')"
+                  class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                  View Today's Campus Album →
+                </button>
+                <button onclick="selectPackageAndBook('University Club Event Collaboration')"
+                  class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">
+                  Partner for Club Event
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: BOOKING & CUSTOMER INTEREST MODAL
+  ====================================================================== -->
+  <div id="bookingModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="animate-modal bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-semibold text-rose-400">Kutaisi Event Reservation</span>
+          <h3 class="text-xl font-bold text-white">Book SnapBooth for Your Event</h3>
+        </div>
+        <button onclick="closeModal('bookingModal')" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Booking Form -->
+      <form id="bookingForm" onsubmit="submitBooking(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Your Name / Organization *</label>
+          <input id="bookName" type="text" required placeholder="e.g. Nini Beridze or KIU Student Club"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-rose-500 focus:outline-none text-sm text-white" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Event Type *</label>
+            <select id="bookType" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-rose-500 focus:outline-none text-sm text-white">
+              <option value="Birthday Party">Birthday Party</option>
+              <option value="University / Student Event">University / Student Event</option>
+              <option value="Wedding / Engagement">Wedding / Engagement</option>
+              <option value="Private / Corporate Party">Private / Corporate Party</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Preferred Date *</label>
+            <input id="bookDate" type="date" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-rose-500 focus:outline-none text-sm text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Select Package *</label>
+          <select id="bookPackage" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-rose-500 focus:outline-none text-sm text-white">
+            <option value="Student Package (250 GEL / 2 hrs)">Student Package — 250 ₾ (Up to 2 hours)</option>
+            <option value="Classic Event Package (350 GEL / 3 hrs)" selected>Classic Event Package — 350 ₾ (Up to 3 hours)</option>
+            <option value="Premium Event Package (450 GEL / 4 hrs)">Premium Event Package — 450 ₾ (Up to 4 hours)</option>
+            <option value="University Club Event Collaboration">University Club Collaboration / Custom</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Phone or Instagram Handle *</label>
+            <input id="bookContact" type="text" required placeholder="+995 5XX XX XX XX or @username"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-rose-500 focus:outline-none text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Venue / Location in Kutaisi</label>
+            <input id="bookVenue" type="text" placeholder="e.g. Campus Hall, Cafe, Home"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-rose-500 focus:outline-none text-sm text-white" />
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-white font-semibold text-sm shadow-lg shadow-rose-500/25 transition">
+          Send Booking Inquiry
+        </button>
+      </form>
+
+      <!-- Confirmation View (Hidden until submit) -->
+      <div id="bookingSuccess" class="hidden p-6 text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <div>
+          <span id="bookingRefBadge" class="text-xs font-mono px-2.5 py-1 rounded-md bg-slate-800 text-amber-300">REF #SB-2026</span>
+          <h4 class="text-xl font-bold text-white mt-2">Inquiry Received!</h4>
+          <p id="bookingSummaryText" class="text-sm text-slate-300 mt-1">
+            Thank you! Our Kutaisi team will contact you shortly to confirm availability and custom photo strip templates.
+          </p>
+        </div>
+        <button onclick="resetBookingModal()"
+          class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 4: BOOTH QR CODE DEMO MODAL (HOW GUESTS ARRIVE)
+  ====================================================================== -->
+  <div id="qrDemoModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="animate-modal bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 text-center space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">On-Screen Booth QR</span>
+        <button onclick="closeModal('qrDemoModal')" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <h3 class="text-xl font-bold text-white">Scan After Your Print!</h3>
+      <p class="text-xs text-slate-300">
+        Right after SnapBooth prints your physical photo strip, this QR code appears on the booth touchscreen so guests open their shared event album in 1 second.
+      </p>
+
+      <!-- Stylized QR Frame -->
+      <div class="bg-white p-4 rounded-2xl inline-block mx-auto shadow-xl">
+        <svg class="w-40 h-40 text-slate-950" viewBox="0 0 64 64" fill="currentColor">
+          <path d="M4 4h20v20H4V4zm4 4v12h12V8H8zm4 4h4v4h-4v-4zm28-8h20v20H40V4zm4 4v12h12V8H44zm4 4h4v4h-4v-4zM4 40h20v20H4V40zm4 4v12h12V44H8zm4 4h4v4h-4v-4zm24-40h4v4h-4V8zm0 8h4v8h-4v-8zm-8 12h12v4H28v-4zm16 0h8v4h-8v-4zm12 0h4v12h-4V28zm-24 8h8v8h-8v-8zm12 4h8v4h-8v-4zm-20 8h4v12h-4V48zm8 4h12v4H36v-4zm16 0h8v8h-8v-8z"/>
+        </svg>
+        <p class="text-[11px] font-bold text-slate-900 mt-2 tracking-wide">snapbooth.ge/kutaisi</p>
+      </div>
+
+      <div class="pt-1">
+        <button onclick="closeModal('qrDemoModal'); openAlbumById('kiu-welcome')"
+          class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 text-white text-xs font-semibold shadow-md transition">
+          Simulate Scanning → Open Latest Album
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm font-medium shadow-2xl flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">Link copied to clipboard!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA: KUTAISI SHARED EVENT ALBUMS (CAMPUS + RENTABLE EVENT BOOTH)
+    // =========================================================================
+    const albumsData = [
+      {
+        id: 'kiu-welcome',
+        code: 'KIU-2026',
+        title: 'KIU Student Welcome Night',
+        category: 'campus',
+        boothType: 'University Fixed Booth',
+        date: 'Dec 3, 2026',
+        photoCount: 164,
+        gradient: 'from-rose-500 via-orange-500 to-amber-500',
+        frameTheme: 'KIU CAMPUS NIGHT • DEC 3',
+        strips: [
+          { caption: 'Squad Goals #01', time: '20:14', colors: ['#fb7185', '#f97316', '#facc15'] },
+          { caption: 'CS Freshman Crew', time: '20:29', colors: ['#38bdf8', '#818cf8', '#c084fc'] },
+          { caption: 'Besties Forever', time: '20:45', colors: ['#34d399', '#2dd4bf', '#38bdf8'] },
+          { caption: 'After-Lecture Vibes', time: '21:02', colors: ['#f43f5e', '#ec4899', '#a855f7'] },
+          { caption: 'Kutaisi Nights', time: '21:18', colors: ['#f59e0b', '#ef4444', '#db2777'] },
+          { caption: 'Roommates Strip', time: '21:40', colors: ['#6366f1', '#3b82f6', '#06b6d4'] }
+        ]
+      },
+      {
+        id: 'nini-21st',
+        code: 'NINI-21',
+        title: "Nini's 21st Birthday Bash",
+        category: 'party',
+        boothType: 'Event Rental • Classic',
+        date: 'Nov 30, 2026',
+        photoCount: 98,
+        gradient: 'from-fuchsia-600 via-pink-500 to-rose-500',
+        frameTheme: "NINI TURNS 21 ✨ KUTAISI",
+        strips: [
+          { caption: 'Birthday Queen & Co', time: '21:10', colors: ['#ec4899', '#f43f5e', '#fb923c'] },
+          { caption: 'Cheers to 21!', time: '21:34', colors: ['#a855f7', '#ec4899', '#f43f5e'] },
+          { caption: 'Childhood Friends', time: '22:05', colors: ['#f59e0b', '#f97316', '#ef4444'] },
+          { caption: 'Cake Time Strip', time: '22:40', colors: ['#14b8a6', '#06b6d4', '#6366f1'] }
+        ]
+      },
+      {
+        id: 'campus-daily',
+        code: 'CAMPUS-LIVE',
+        title: 'Campus Hub — Daily Booth Feed',
+        category: 'campus',
+        boothType: 'University Fixed Booth',
+        date: 'Dec 3, 2026',
+        photoCount: 312,
+        gradient: 'from-amber-500 via-orange-500 to-yellow-500',
+        frameTheme: 'SNAPBOOTH CAMPUS • 5 GEL',
+        strips: [
+          { caption: 'Coffee Break Trio', time: '12:15', colors: ['#f59e0b', '#fbbf24', '#fb923c'] },
+          { caption: 'Exam Survival Club', time: '13:40', colors: ['#10b981', '#34d399', '#2dd4bf'] },
+          { caption: 'Debate Team Win', time: '15:10', colors: ['#3b82f6', '#6366f1', '#8b5cf6'] },
+          { caption: 'Study Partners', time: '16:25', colors: ['#f43f5e', '#fb7185', '#fda4af'] }
+        ]
+      },
+      {
+        id: 'giorgi-mariam',
+        code: 'GM-ENGAGE',
+        title: 'Giorgi & Mariam Engagement',
+        category: 'party',
+        boothType: 'Event Rental • Premium',
+        date: 'Nov 24, 2026',
+        photoCount: 185,
+        gradient: 'from-indigo-500 via-purple-500 to-pink-500',
+        frameTheme: 'GIORGI & MARIAM • 24.11.2026',
+        strips: [
+          { caption: 'The Happy Couple', time: '19:30', colors: ['#818cf8', '#c084fc', '#f472b6'] },
+          { caption: 'Family & Cousins', time: '20:15', colors: ['#fbbf24', '#f59e0b', '#f97316'] },
+          { caption: 'Dancefloor Crew', time: '21:50', colors: ['#2dd4bf', '#38bdf8', '#818cf8'] }
+        ]
+      },
+      {
+        id: 'akaki-club',
+        code: 'ATSU-FEST',
+        title: 'Kutaisi Youth & Tech Meetup',
+        category: 'campus',
+        boothType: 'Event Rental • Student',
+        date: 'Nov 19, 2026',
+        photoCount: 74,
+        gradient: 'from-emerald-500 via-teal-500 to-cyan-500',
+        frameTheme: 'KUTAISI STARTUP & YOUTH FEST',
+        strips: [
+          { caption: 'Pitch Team #4', time: '17:20', colors: ['#10b981', '#06b6d4', '#3b82f6'] },
+          { caption: 'Organizers Strip', time: '18:05', colors: ['#f97316', '#f59e0b', '#eab308'] },
+          { caption: 'Hackathon Winners', time: '19:10', colors: ['#8b5cf6', '#6366f1', '#3b82f6'] }
+        ]
+      },
+      {
+        id: 'luka-18th',
+        code: 'LUKA-18',
+        title: "Luka's 18th Birthday Party",
+        category: 'party',
+        boothType: 'Event Rental • Classic',
+        date: 'Nov 14, 2026',
+        photoCount: 119,
+        gradient: 'from-sky-500 via-blue-600 to-indigo-600',
+        frameTheme: 'LUKA 18TH • ONE CAPTURE',
+        strips: [
+          { caption: 'Classmates 12A', time: '20:00', colors: ['#0ea5e9', '#3b82f6', '#6366f1'] },
+          { caption: 'Football Squad', time: '20:48', colors: ['#22c55e', '#10b981', '#14b8a6'] },
+          { caption: 'Late Night Laughs', time: '22:15', colors: ['#f43f5e', '#e11d48', '#be123c'] }
+        ]
+      }
+    ];
+
+    let currentFilter = 'all';
+    let activeAlbumId = null;
+
+    // =========================================================================
+    // RENDER ALBUM CARDS GRID
+    // =========================================================================
+    function renderAlbums() {
+      const grid = document.getElementById('albumsGrid');
+      const emptyState = document.getElementById('emptyState');
+      const query = document.getElementById('albumSearch').value.trim().toLowerCase();
+
+      const filtered = albumsData.filter(album => {
+        const matchesCategory = currentFilter === 'all' || album.category === currentFilter;
+        const matchesSearch =
+          album.title.toLowerCase().includes(query) ||
+          album.code.toLowerCase().includes(query) ||
+          album.date.toLowerCase().includes(query);
+        return matchesCategory && matchesSearch;
+      });
+
+      document.getElementById('totalAlbumsCount').textContent = `${filtered.length} Album${filtered.length === 1 ? '' : 's'}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(album => `
+        <article onclick="openAlbumById('${album.id}')"
+          class="group cursor-pointer rounded-2xl bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-rose-500/50 overflow-hidden flex flex-col justify-between transition duration-200 shadow-lg hover:shadow-rose-500/10">
+          
+          <!-- Stylized Instant Photo Strip Preview Header -->
+          <div class="relative h-44 bg-gradient-to-br ${album.gradient} p-4 flex items-center justify-center overflow-hidden">
+            <!-- Decorative subtle pattern -->
+            <div class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/10 transition"></div>
+
+            <!-- Twin Tilted Instant Photo Strips Graphic -->
+            <div class="relative flex items-center gap-3 transform group-hover:scale-105 transition duration-300">
+              <div class="w-20 bg-white p-1.5 rounded-lg photo-strip-shadow -rotate-6">
+                <div class="h-8 rounded bg-slate-800 mb-1 flex items-center justify-center text-[10px] font-bold text-white/90">📸 01</div>
+                <div class="h-8 rounded bg-slate-700 mb-1 flex items-center justify-center text-[10px] font-bold text-white/90">✌️ 02</div>
+                <p class="text-[7px] font-extrabold text-slate-900 text-center tracking-tight truncate">${album.code}</p>
+              </div>
+              <div class="w-20 bg-white p-1.5 rounded-lg photo-strip-shadow rotate-6">
+                <div class="h-8 rounded bg-slate-900 mb-1 flex items-center justify-center text-[10px] font-bold text-amber-300">🎉 03</div>
+                <div class="h-8 rounded bg-slate-800 mb-1 flex items-center justify-center text-[10px] font-bold text-rose-300">✨ 04</div>
+                <p class="text-[7px] font-extrabold text-slate-900 text-center tracking-tight">SNAPBOOTH</p>
+              </div>
+            </div>
+
+            <!-- Top Left: Booth Type Pill -->
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur-md text-[11px] font-semibold text-white border border-white/10">
+              ${album.boothType}
+            </span>
+
+            <!-- Top Right: Exact Photo Count Badge -->
+            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-white text-slate-950 text-xs font-extrabold shadow">
+              ${album.photoCount} Photos
+            </span>
+          </div>
+
+          <!-- Card Body: Title, Creation Date & Share Action -->
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                <span class="flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  Created ${album.date}
+                </span>
+                <span class="font-mono text-[11px] text-slate-500">#${album.code}</span>
+              </div>
+              <h3 class="text-lg font-bold text-white group-hover:text-rose-300 transition line-clamp-1">
+                ${album.title}
+              </h3>
+            </div>
+
+            <!-- Card Footer Buttons -->
+            <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-rose-400 group-hover:translate-x-0.5 transition">
+                Open Gallery →
+              </span>
+
+              <button type="button" onclick="quickShareCard(event, '${album.id}')"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition">
+                <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                </svg>
+                <span>Share</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-tab').forEach(btn => {
+        btn.className = 'filter-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 whitespace-nowrap transition';
+      });
+      const activeBtn = document.getElementById(`tab-${filter}`);
+      if (activeBtn) {
+        activeBtn.className = 'filter-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500 text-white shadow-md shadow-rose-500/20 whitespace-nowrap transition';
+      }
+      renderAlbums();
+    }
+
+    function resetFilters() {
+      document.getElementById('albumSearch').value = '';
+      setFilter('all');
+    }
+
+    // =========================================================================
+    // ALBUM VIEWER & INSTANT SHARING
+    // =========================================================================
+    function openAlbumById(id) {
+      const album = albumsData.find(a => a.id === id);
+      if (!album) return;
+      activeAlbumId = id;
+
+      document.getElementById('viewerBoothBadge').textContent = album.boothType;
+      document.getElementById('viewerDate').textContent = `Created ${album.date}`;
+      document.getElementById('viewerPhotoCount').textContent = `${album.photoCount} Photos`;
+      document.getElementById('viewerTitle').textContent = album.title;
+      document.getElementById('qrAlbumCode').textContent = album.code;
+      document.getElementById('albumQrDrawer').classList.add('hidden');
+
+      renderViewerStrips(album);
+      openModal('albumViewerModal');
+    }
+
+    function renderViewerStrips(album) {
+      const grid = document.getElementById('viewerPhotosGrid');
+      grid.innerHTML = album.strips.map((strip, idx) => `
+        <div class="bg-white text-slate-950 rounded-xl p-3 shadow-xl flex flex-col justify-between">
+          <!-- 3-Frame Photo Strip -->
+          <div class="space-y-2">
+            ${strip.colors.map((hex, frameIdx) => `
+              <div class="h-24 rounded-lg relative overflow-hidden flex items-center justify-center"
+                style="background: linear-gradient(135deg, ${hex}, #1e293b);">
+                <div class="text-center text-white/95">
+                  <span class="text-xl">${frameIdx === 0 ? '📸' : frameIdx === 1 ? '🥳' : '✨'}</span>
+                  <p class="text-[10px] font-semibold tracking-wider uppercase mt-0.5">Frame ${frameIdx + 1}</p>
+                </div>
+                <span class="absolute bottom-1.5 right-2 text-[9px] font-mono text-white/75">${strip.time}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Custom SnapBooth Printed Footer -->
+          <div class="pt-3 mt-2 border-t border-slate-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-extrabold tracking-tight text-slate-900">${strip.caption}</p>
+              <p class="text-[9px] font-bold uppercase tracking-wider text-rose-600">${album.frameTheme}</p>
+            </div>
+            <button onclick="downloadStripDemo('${strip.caption}')"
+              class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition">
+              Save
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function simulateNewCapture() {
+      const album = albumsData.find(a => a.id === activeAlbumId);
+      if (!album) return;
+
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      album.photoCount += 3;
+      album.strips.unshift({
+        caption: `Live Booth Capture #${album.strips.length + 1}`,
+        time: timeStr,
+        colors: ['#fb7185', '#f59e0b', '#10b981']
+      });
+
+      document.getElementById('viewerPhotoCount').textContent = `${album.photoCount} Photos`;
+      renderViewerStrips(album);
+      renderAlbums();
+      showToast('New booth capture synced to album!');
+    }
+
+    function quickShareCard(event, id) {
+      event.stopPropagation();
+      const album = albumsData.find(a => a.id === id);
+      if (!album) return;
+      copyTextToClipboard(`https://snapbooth.ge/album/${album.code}`);
+      showToast(`Share link copied for "${album.title}"!`);
+    }
+
+    function copyAlbumLink() {
+      const album = albumsData.find(a => a.id === activeAlbumId);
+      const code = album ? album.code : 'KUTAISI';
+      copyTextToClipboard(`https://snapbooth.ge/album/${code}`);
+      showToast(`Album link copied! Ready to paste in group chat.`);
+    }
+
+    function shareToSocial(platform) {
+      const album = albumsData.find(a => a.id === activeAlbumId);
+      const title = album ? album.title : 'SnapBooth Album';
+      copyTextToClipboard(`https://snapbooth.ge/album/${album ? album.code : ''}`);
+      showToast(`Link copied! Opening ${platform} share for "${title}"...`);
+    }
+
+    function toggleAlbumQrBox() {
+      document.getElementById('albumQrDrawer').classList.toggle('hidden');
+    }
+
+    function downloadStripDemo(caption) {
+      showToast(`Saved high-res photo strip "${caption}" to device!`);
+    }
+
+    // =========================================================================
+    // PRICING & BOOKING MODALS
+    // =========================================================================
+    function openPricingModal(tab) {
+      switchPricingTab(tab);
+      openModal('pricingModal');
+    }
+
+    function switchPricingTab(tab) {
+      const rentalBtn = document.getElementById('pricingTab-rental');
+      const campusBtn = document.getElementById('pricingTab-campus');
+      const rentalBody = document.getElementById('pricingContent-rental');
+      const campusBody = document.getElementById('pricingContent-campus');
+
+      if (tab === 'rental') {
+        rentalBtn.className = 'px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white border-t border-x border-slate-800 -mb-px transition';
+        campusBtn.className = 'px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition';
+        rentalBody.classList.remove('hidden');
+        campusBody.classList.add('hidden');
+      } else {
+        campusBtn.className = 'px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white border-t border-x border-slate-800 -mb-px transition';
+        rentalBtn.className = 'px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition';
+        campusBody.classList.remove('hidden');
+        rentalBody.classList.add('hidden');
+      }
+    }
+
+    function selectPackageAndBook(packageLabel) {
+      closeModal('pricingModal');
+      openBookingModal(packageLabel);
+    }
+
+    function openBookingModal(preselectedPackage) {
+      document.getElementById('bookingForm').classList.remove('hidden');
+      document.getElementById('bookingSuccess').classList.add('hidden');
+      if (preselectedPackage) {
+        document.getElementById('bookPackage').value = preselectedPackage;
+      }
+      openModal('bookingModal');
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const name = document.getElementById('bookName').value.trim();
+      const pkg = document.getElementById('bookPackage').value;
+      const date = document.getElementById('bookDate').value;
+      const refNum = Math.floor(1000 + Math.random() * 9000);
+
+      document.getElementById('bookingRefBadge').textContent = `REF #SB-${refNum}`;
+      document.getElementById('bookingSummaryText').textContent =
+        `Thank you, ${name}! We reserved a tentative hold for "${pkg}" on ${date}. Our Kutaisi team will reach out shortly to confirm details.`;
+
+      document.getElementById('bookingForm').classList.add('hidden');
+      document.getElementById('bookingSuccess').classList.remove('hidden');
+    }
+
+    function resetBookingModal() {
+      document.getElementById('bookingForm').reset();
+      closeModal('bookingModal');
+    }
+
+    // =========================================================================
+    // GENERIC MODAL & UTILITY HELPERS
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function copyTextToClipboard(text) {
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    // Initialize default date & render album cards on load
+    window.addEventListener('DOMContentLoaded', () => {
+      const dateInput = document.getElementById('bookDate');
+      if (dateInput) {
+        const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
+        dateInput.value = nextWeek;
+      }
+      renderAlbums();
+    });
+  </script>
+</body>
+</html>
